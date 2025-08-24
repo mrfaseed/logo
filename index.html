@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Enhanced Spinning Logo</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary-color: #ffffff;
+      --secondary-color: #ffffff;
+      --background-color: #0a192f;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: var(--background-color);
+      overflow: hidden;
+      font-family: "Inter", sans-serif;
+    }
+
+    /* background spinning logo */
+    .logo-bg {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 100vmin;
+      height: 100vmin;
+      filter: blur(18px) brightness(1.2);
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.7;
+      animation: pulse 6s ease-in-out infinite;
+    }
+
+    #pivot {
+      transform-box: view-box;
+      transform-origin: 50% 50%;
+      animation: spin 10s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.05); }
+    }
+
+    /* content styling */
+    .content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      color: white;
+      padding: 2rem;
+    }
+
+    h1 {
+      margin: 0 0 .6rem 0;
+      font-family: "Montserrat", sans-serif;
+      font-weight: 800;
+      font-size: clamp(2.5rem, 7vw, 5rem);
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      background: linear-gradient(90deg, #ffffff, var(--primary-color) 40%, var(--secondary-color));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      position: relative;
+      display: inline-block;
+      text-shadow: 0 0 25px rgba(0, 198, 214, 0.3); /* Thematic glow */
+    }
+
+    /* More performant sheen animation */
+    h1::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.25), rgba(255,255,255,0));
+      transform: translateX(-100%) skewX(-20deg);
+      pointer-events: none;
+      animation: sheen 4s ease-in-out infinite;
+      mix-blend-mode: color-dodge;
+    }
+
+    @keyframes sheen {
+      0%   { transform: translateX(-100%) skewX(-20deg); }
+      50%  { transform: translateX(100%) skewX(-20deg);  }
+      100% { transform: translateX(-100%) skewX(-20deg); }
+    }
+
+
+  </style>
+</head>
+<body>
+
+  <svg class="logo-bg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+    <defs>
+        <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" style="stop-color:#00809d;" />
+            <stop offset="100%" style="stop-color:#00a0b3;" />
+        </linearGradient>
+    </defs>
+    <g id="pivot">
+      <g id="shape">
+        <path fill="url(#logoGradient)"
+          d="M0,0h17.576l.236.262a23.638,23.638,0,0,0,35.13-.064l.177-.2h17.445l-10.93,11.812a64.61,64.61,0,0,0-17.191,43.886v.255h-14.192a65.1,65.1,0,0,0-17.32-44.142Z"/>
+      </g>
+    </g>
+  </svg>
+
+  <div class="content">
+    <h1>Hybix</h1>
+    <p>Smart projects, smarter you.</p>
+  </div>
+
+  <script>
+    const shape = document.getElementById('shape');
+
+    function scaleShape() {
+      const b = shape.getBBox();
+      const diag = Math.hypot(b.width, b.height);
+      const SAFE_MARGIN = 0.9;
+      const TARGET_SIZE = 100 * SAFE_MARGIN;
+      const scaleFactor = (diag === 0) ? 1 : (TARGET_SIZE / diag);
+      const cx = b.x + b.width / 2;
+      const cy = b.y + b.height / 2;
+      
+      shape.setAttribute('transform', `translate(50,50) scale(${scaleFactor}) translate(${-cx},${-cy})`);
+    }
+
+    // Run on initial load
+    scaleShape();
+
+    // Re-run on window resize
+    window.addEventListener('resize', scaleShape);
+  </script>
+
+</body>
+</html>
